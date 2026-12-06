@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>자동차 재검사 기간 10일 자동 마감일 계산기 (토·일·공휴일 자동 제외)</title>
+<style>
+  :root{--bg:#f8fafc;--card:#fff;--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--acc:#1d4ed8;--ok:#15803d;--warn:#b45309}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+  .wrap{max-width:680px;margin:20px auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+  h1{font-size:20px;margin:0 0 6px;letter-spacing:-0.02em}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+  .badge{display:inline-block;background:#eff6ff;color:var(--acc);border:1px solid #bfdbfe;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;margin-bottom:8px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  @media(max-width:560px){.row{grid-template-columns:1fr}}
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+  select,input[type=date]{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;background:#fff}
+  .res{margin-top:14px;padding:16px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe}
+  .res .big{font-size:24px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{font-size:12px;padding:3px 8px;border-radius:999px;background:#fff;border:1px solid #cbd5e1;color:var(--muted)}
+  .chip.skip{background:#fef3c7;border-color:#fde68a;color:#92400e}
+  .note{font-size:12px;color:var(--muted);margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+
+  /* 3weapons-20261204: max-width 430px app shell */
+  body{font-size:16px}
+  .top{max-width:430px;margin:0 auto;padding:12px 14px 0;display:flex;justify-content:space-between;font-size:14px}
+  .top a{color:#111827;font-weight:700;text-decoration:none}
+  .wrap{max-width:430px;margin:8px auto 0;padding:0 14px}
+  .card{padding:16px}
+  .grid{grid-template-columns:1fr}
+  .steps{list-style:none;counter-reset:s;padding:0;margin:12px 0 16px;display:grid;gap:8px}
+  .steps li{counter-increment:s;position:relative;padding:9px 12px 9px 42px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px}
+  .steps li::before{content:counter(s);position:absolute;left:11px;top:9px;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font-size:13px;font-weight:700;text-align:center;line-height:22px}
+  .more{max-width:430px;margin:16px auto 40px;padding:0 14px}
+  .more h2{font-size:18px;margin:20px 0 8px}
+  details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+  summary{font-weight:700;cursor:pointer}
+  details p{margin:8px 0 0;color:#1f2937;font-size:15px}
+  .drop{display:block}
+  .src{font-size:14px;color:var(--muted)}
+  .src a,.guide-box a{color:var(--acc);font-weight:700}
+  .guide-box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+  .ad{margin:24px 0 0;min-height:100px}
+</style>
+<meta name="description" content="자동차 정기검사 부적합 후 재검사 기간 10일의 최종 마감일을 토·일·공휴일을 빼고 바로 계산하는 무료 도구입니다.">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="https://www.meganote.kr/tool/reinspection">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QHHS9W3H61"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-QHHS9W3H61");</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7642010403138987" crossorigin="anonymous"></script>
+</head>
+<body>
+<nav class="top"><a href="https://www.meganote.kr/">메가노트 홈</a><a href="https://www.meganote.kr/car-inspection-fail-reinspection-10-days-holiday">자세한 안내 글</a></nav>
+
+<div class="wrap">
+  <div class="card">
+    <span class="badge">자동차관리법 시행규칙 제81조 제2항 기준</span>
+    <h1>자동차 재검사 기간 10일 자동 마감일 계산기</h1>
+    <p class="sub">재검사 기간 10일 계산 시 기간 중 <strong>토요일 · 일요일 · 법정공휴일 · 대체공휴일</strong>은 모두 산입에서 제외됩니다. 기준일만 고르면 정확한 최종 마감일을 계산합니다.</p>
+
+    <ol class="steps"><li>기산일 유형을 고릅니다(검사기간 만료일 또는 진단서 발급일).</li><li>기준 날짜를 고릅니다.</li><li>토·일·공휴일을 뺀 10일째 최종 마감일을 확인합니다.</li><li>마감일 전에 재검사를 예약하고 진단서 기재일과 대조합니다.</li></ol>
+    <div class="row">
+      <div>
+        <label for="basis">기산일 유형 (제81조 제1항)</label>
+        <select id="basis">
+          <option value="expiry">원칙: 검사기간 만료일 기준 (만료일 다음 날부터 10일)</option>
+          <option value="diag">예외: 기간 전/후 신청·배출가스 등 (진단서 발급일 다음 날부터 10일)</option>
+        </select>
+      </div>
+      <div>
+        <label for="baseDate">기준 날짜 선택</label>
+        <input id="baseDate" type="date" min="2026-01-01" max="2027-12-31">
+      </div>
+    </div>
+
+    <div class="res" id="out">날짜를 선택하면 마감일이 자동 계산됩니다.</div>
+
+    <div class="note">
+      ※ 2026~2027년 대한민국 관공서 공휴일·대체공휴일(설·추석·어린이날·광복절·개천절·한글날·성탄절 등)을 반영했습니다. 임시공휴일이 추가 지정될 경우 실제 마감일이 하루 더 늘어날 수 있으므로 최종 기한은 교부받은 자동차기능종합진단서 기재일 또는 한국교통안전공단(1577-0990)에서 확인하세요.
+    </div>
+  </div>
+</div>
+<section class="more">
+<h2>자주 묻는 질문 (공식 기준)</h2>
+<details><summary>재검사 기간 10일은 어떻게 세나요?</summary><p>검사기간 만료일(예외적으로 진단서 발급일)의 다음 날부터 셉니다. 기간 중 토요일·일요일·법정공휴일·대체공휴일은 산입하지 않으므로 달력상 10일보다 늦게 끝날 수 있습니다.</p></details>
+<details><summary>어떤 경우 진단서 발급일이 기준이 되나요?</summary><p>검사기간 전후에 신청했거나 배출가스 등으로 진단서를 받은 경우처럼 예외에 해당하면 진단서 발급일 다음 날부터 10일을 셉니다. 본인 경우가 어느 쪽인지는 교부받은 자동차기능종합진단서 기재 내용으로 확인하세요.</p></details>
+<details><summary>임시공휴일이 생기면 어떻게 되나요?</summary><p>이 계산기는 2026~2027년 관공서 공휴일·대체공휴일을 반영했습니다. 임시공휴일이 추가 지정되면 실제 마감일이 하루 더 늘어날 수 있으니 최종 기한은 진단서 기재일 또는 한국교통안전공단(1577-0990)에서 확인하세요.</p></details>
+<p class="src">근거: <a href="https://www.law.go.kr/법령/자동차관리법시행규칙/제81조" rel="noopener">국가법령정보센터 · 자동차관리법 시행규칙 제81조</a> (2026-12-04 확인)</p>
+<div class="guide-box">부적합 항목별 대처와 재검사 준비물은 <a href="https://www.meganote.kr/car-inspection-fail-reinspection-10-days-holiday">자동차 검사 부적합 후 재검사 10일·공휴일 안내 글</a>에서 이어서 볼 수 있습니다.</div>
+<aside class="ad" aria-label="광고"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7642010403138987" data-ad-slot="5292468391" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></aside>
+</section>
+<script>
+const HOLIDAYS = {
+  // 2026년 관공서 공휴일·대체공휴일
+  "2026-01-01": "신정", "2026-02-16": "설 연휴", "2026-02-17": "설날", "2026-02-18": "설 연휴",
+  "2026-03-01": "삼일절", "2026-03-02": "삼일절 대체공휴일", "2026-05-01": "노동절", "2026-05-05": "어린이날",
+  "2026-05-24": "부처님오신날", "2026-05-25": "부처님오신날 대체공휴일", "2026-06-03": "지방선거일",
+  "2026-06-06": "현충일", "2026-07-17": "제헌절", "2026-08-15": "광복절", "2026-08-17": "광복절 대체공휴일",
+  "2026-09-24": "추석 연휴", "2026-09-25": "추석", "2026-09-26": "추석 연휴",
+  "2026-10-03": "개천절", "2026-10-05": "개천절 대체공휴일", "2026-10-09": "한글날", "2026-12-25": "성탄절",
+  // 2027년 관공서 공휴일·대체공휴일
+  "2027-01-01": "신정", "2027-02-06": "설 연휴", "2027-02-07": "설날", "2027-02-08": "설 연휴",
+  "2027-02-09": "설 대체공휴일", "2027-03-01": "삼일절", "2027-05-03": "노동절 대체공휴일", "2027-05-05": "어린이날",
+  "2027-05-13": "부처님오신날", "2027-06-06": "현충일", "2027-07-19": "제헌절 대체공휴일", "2027-08-15": "광복절",
+  "2027-08-16": "광복절 대체공휴일", "2027-09-14": "추석 연휴", "2027-09-15": "추석",
+  "2027-09-16": "추석 연휴", "2027-10-03": "개천절", "2027-10-04": "개천절 대체공휴일",
+  "2027-10-09": "한글날", "2027-10-11": "한글날 대체공휴일", "2027-12-25": "성탄절", "2027-12-27": "성탄절 대체공휴일"
+};
+const DAYS = ["일","월","화","수","목","금","토"];
+const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+
+const outOfRange = () => { document.getElementById("out").innerHTML = `<div style="font-size:13px;color:#b45309">2026~2027년 공휴일 달력 범위 내 날짜만 계산할 수 있습니다.</div>`; return false; };
+function calc() {
+  const v = document.getElementById("baseDate").value;
+  if (!v) { document.getElementById("out").innerHTML = `<div style="font-size:13px;color:#64748b">기준 날짜를 선택해 주세요.</div>`; return false; }
+  const [y, m, day] = v.split("-").map(Number);
+  if (y < 2026 || y > 2027) return outOfRange();
+  const cur = new Date(y, m - 1, day);
+  let counted = 0;
+  const skipped = [];
+  while (counted < 10) {
+    cur.setDate(cur.getDate() + 1);
+    if (cur.getFullYear() > 2027) return outOfRange();
+    const iso = fmt(cur), dow = cur.getDay();
+    if (dow === 0 || dow === 6) { skipped.push(`${iso.slice(5)}(${DAYS[dow]})`); continue; }
+    if (HOLIDAYS[iso]) { skipped.push(`${iso.slice(5)}(${HOLIDAYS[iso]})`); continue; }
+    counted++;
+  }
+  const endIso = fmt(cur), endDow = DAYS[cur.getDay()];
+  const basisLabel = document.getElementById("basis").value === "expiry" ? "검사기간 만료일" : "진단서 발급일";
+  const today = new Date(); today.setHours(0,0,0,0);
+  const diff = Math.round((cur - today) / 86400000);
+  const dday = diff > 0 ? `오늘 기준 D-${diff}일 남음` : diff === 0 ? "오늘이 최종 마감일입니다!" : `마감일 ${Math.abs(diff)}일 경과`;
+  document.getElementById("out").innerHTML =
+    `<div style="font-size:13px;color:#334155">${basisLabel} <strong>${v}</strong> 기준 · 토·일·공휴일 ${skipped.length}일 제외</div>` +
+    `<div class="big">최종 재검사 마감일: ${endIso} (${endDow})</div>` +
+    `<div style="font-size:13px;font-weight:600;margin-top:4px;color:${diff < 0 ? '#b45309' : '#15803d'}">${dday}</div>` +
+    `<div class="chips">${skipped.map(s => `<span class="chip skip">제외: ${s}</span>`).join("")}</div>`;
+  return true;
+}
+
+const elDate = document.getElementById("baseDate");
+const nowKst = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+elDate.value = nowKst;
+// Only a reader's own valid calculation counts as tool_complete, not the automatic one on page load.
+const run = () => { if (calc() && typeof gtag === "function") gtag("event", "tool_complete", { tool: "reinspection" }); };
+elDate.addEventListener("change", run);
+document.getElementById("basis").addEventListener("change", run);
+calc();
+</script>
+</body>
+</html>
